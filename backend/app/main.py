@@ -78,6 +78,14 @@ def cohort_day():
     return stats.day_cohort()
 
 
+@app.get("/api/draws/latest")
+def latest_draw():
+    d = stats.latest_draw()
+    if not d:
+        raise HTTPException(404, "no draws")
+    return d
+
+
 # ── Section 2: save / list / track ───────────────────────────────────────────
 class SaveIn(BaseModel):
     numbers: list[int] = Field(min_length=6, max_length=6)
@@ -106,28 +114,51 @@ def save_combo(body: SaveIn):
 
 
 @app.get("/api/combos")
-def list_combos(limit: int = 50):
+def list_combos(limit: int = 50, handle: str | None = None):
     with SessionLocal() as s:
-        rows = (s.query(SavedCombo)
-                .order_by(SavedCombo.created_at.desc())
+        q = s.query(SavedCombo)
+        if handle:
+            q = q.filter(SavedCombo.handle == handle)
+        rows = (q.order_by(SavedCombo.created_at.desc())
                 .limit(min(limit, 200)).all())
         return [r.as_dict() for r in rows]
 
 
-@app.get("/api/combos/{combo_id}/outcome")
-def combo_outcome(combo_id: int):
-    """How this combo would have done against every historical draw (best match)."""
+@app.get("/api/combos/{combo_id}")
+def get_combo(combo_id: int):
     with SessionLocal() as s:
         row = s.get(SavedCombo, combo_id)
         if not row:
             raise HTTPException(404, "not found")
-        picks = set(int(x) for x in row.numbers.split(","))
-    best = 0
-    draws = stats._load()["draws"]
-    hist = [0] * 7
-    for d in draws:
-        matched = len(picks & set(d["main"]))
-        hist[matched] += 1
-        best = max(best, matched)
-    return {"id": combo_id, "best_match": best, "match_histogram": hist,
-            "draws_checked": len(draws)}
+        return row.as_dict()
+
+
+@app.get("/api/combos/{combo_id}/outcome")
+def combo_outcome(combo_id: int):
+    """Two views of 'did it work':
+      - backtest: match against ALL historical draws (works today)
+      - forward:  match against draws that happened AFTER the combo was saved.
+                  Empty with the synthetic seed -> 'pending' until real draws land.
+    """
+    with SessionLocal() as s:
+        row = s.get(SavedCombo, combo_id)
+        if not row:
+            raise HTTPException(404, "not found")
+        picks = [int(x) for x in row.numbers.split(",")]
+        created = row.created_at.isoformat()
+
+    all_draws = stats._load()["draws"]
+    backtest = stats.match_combo(picks, all_draws)
+
+    future = [d for d in all_draws if d["date"] > created[:10]]
+    if future:
+        fwd = stats.match_combo(picks, future)
+        forward = {"status": "tracked", **fwd,
+                   "draws": [{"date": d["date"], "matched": len(set(picks) & set(d["main"]))}
+                             for d in future[:10]]}
+    else:
+        forward = {"status": "pending", "message": "Locked in — we'll check it against the next draw.",
+                   "draws": [], "best_match": None, "draws_checked": 0}
+
+    return {"id": combo_id, "numbers": picks, "created_at": created,
+            "backtest": backtest, "forward": forward}

@@ -58,6 +58,26 @@ def meta():
     return {**s["meta"], "expected_freq": round(s["n"] * MAIN_PER_DRAW / POOL, 1)}
 
 
+def latest_draw():
+    """Most recent draw (draws are appended in chronological order)."""
+    draws = _load()["draws"]
+    return draws[-1] if draws else None
+
+
+def match_combo(picks, draws):
+    """Match a set of picks against a list of draws.
+    Returns best match count, a 0..6 histogram, and how many draws were checked.
+    """
+    picks = set(picks)
+    hist = [0] * 7
+    best = 0
+    for d in draws:
+        m = len(picks & set(d["main"]))
+        hist[m] += 1
+        best = max(best, m)
+    return {"best_match": best, "match_histogram": hist, "draws_checked": len(draws)}
+
+
 def _z(obs, exp, var):
     return (obs - exp) / math.sqrt(var) if var > 0 else 0.0
 
