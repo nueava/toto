@@ -1,0 +1,133 @@
+"""Toto FastAPI backend.
+
+Sections:
+  1. Number selector      -> /api/number/{n}, /api/combo/score
+  2. History / track / share -> /api/combos (GET, POST), /api/combos/{id}/outcome
+  3. Trend / cohort / lenses -> /api/cohort/day, /api/lens/{lens}
+"""
+import random
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from . import stats, lenses
+from .db import SessionLocal, SavedCombo, init_db
+
+app = FastAPI(title="Toto")
+app.add_middleware(
+    CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
+)
+
+
+@app.on_event("startup")
+def _startup():
+    init_db()
+
+
+@app.get("/api/meta")
+def get_meta():
+    return stats.meta()
+
+
+# ── Section 1 ────────────────────────────────────────────────────────────────
+@app.get("/api/number/{n}")
+def get_number(n: int):
+    if not 1 <= n <= 49:
+        raise HTTPException(400, "number must be 1..49")
+    return stats.number_detail(n)
+
+
+class ComboIn(BaseModel):
+    numbers: list[int] = Field(min_length=1, max_length=6)
+
+
+@app.post("/api/combo/score")
+def score_combo(body: ComboIn):
+    nums = sorted(set(body.numbers))
+    if any(not 1 <= n <= 49 for n in nums):
+        raise HTTPException(400, "numbers must be 1..49")
+    return {
+        "numbers": nums,
+        "prize_sharing_score": stats.combo_popularity(nums),
+        "complete": len(nums) == 6,
+    }
+
+
+# ── Section 3: lenses + cohort ───────────────────────────────────────────────
+@app.get("/api/lens")
+def list_lenses():
+    return lenses.LENS_META
+
+
+@app.get("/api/lens/{lens}")
+def gen_lens(lens: str, element: str = "Water", sign: str = "aries", seed: int | None = None):
+    if lens not in lenses.GENERATORS:
+        raise HTTPException(404, "unknown lens")
+    rng = random.Random(seed)
+    kwargs = {}
+    if lens == "feng_shui":
+        kwargs["element"] = element
+    if lens == "horoscope":
+        kwargs["sign"] = sign
+    return lenses.generate(lens, rng=rng, **kwargs)
+
+
+@app.get("/api/cohort/day")
+def cohort_day():
+    return stats.day_cohort()
+
+
+# ── Section 2: save / list / track ───────────────────────────────────────────
+class SaveIn(BaseModel):
+    numbers: list[int] = Field(min_length=6, max_length=6)
+    lens: str = "statistician"
+    handle: str = "anon"
+    note: str = ""
+
+
+@app.post("/api/combos")
+def save_combo(body: SaveIn):
+    nums = sorted(set(body.numbers))
+    if len(nums) != 6 or any(not 1 <= n <= 49 for n in nums):
+        raise HTTPException(400, "need 6 unique numbers 1..49")
+    row = SavedCombo(
+        handle=body.handle[:40] or "anon",
+        numbers=",".join(map(str, nums)),
+        lens=body.lens,
+        note=body.note[:280],
+        prize_sharing_score=stats.combo_popularity(nums),
+    )
+    with SessionLocal() as s:
+        s.add(row)
+        s.commit()
+        s.refresh(row)
+        return row.as_dict()
+
+
+@app.get("/api/combos")
+def list_combos(limit: int = 50):
+    with SessionLocal() as s:
+        rows = (s.query(SavedCombo)
+                .order_by(SavedCombo.created_at.desc())
+                .limit(min(limit, 200)).all())
+        return [r.as_dict() for r in rows]
+
+
+@app.get("/api/combos/{combo_id}/outcome")
+def combo_outcome(combo_id: int):
+    """How this combo would have done against every historical draw (best match)."""
+    with SessionLocal() as s:
+        row = s.get(SavedCombo, combo_id)
+        if not row:
+            raise HTTPException(404, "not found")
+        picks = set(int(x) for x in row.numbers.split(","))
+    best = 0
+    draws = stats._load()["draws"]
+    hist = [0] * 7
+    for d in draws:
+        matched = len(picks & set(d["main"]))
+        hist[matched] += 1
+        best = max(best, matched)
+    return {"id": combo_id, "best_match": best, "match_histogram": hist,
+            "draws_checked": len(draws)}

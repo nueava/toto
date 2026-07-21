@@ -1,0 +1,12 @@
+# python
+__pycache__/
+*.pyc
+backend/.venv/
+backend/data/toto.db
+
+# node
+frontend/node_modules/
+frontend/dist/
+
+# env
+.env
