@@ -25,12 +25,11 @@ def _load():
     freq = defaultdict(int)
     pair = defaultdict(int)                 # (a,b) with a<b -> count
     appear = defaultdict(list)              # number -> [ {date, day, draw_no} ]
-    by_day = {"Mon": defaultdict(int), "Thu": defaultdict(int)}
-    day_draw_count = {"Mon": 0, "Thu": 0}
+    by_day = defaultdict(lambda: defaultdict(int))   # day -> {number -> count}
+    day_draw_count = defaultdict(int)
 
     for d in draws:
         main = d["main"]
-        by_day[d["day"]]  # touch
         day_draw_count[d["day"]] += 1
         for x in main:
             freq[x] += 1
@@ -176,8 +175,8 @@ def day_cohort():
     s = _load()
     out = {}
     for day in ("Mon", "Thu"):
-        counts = s["by_day"][day]
-        nd = s["day_draw_count"][day]
+        counts = s["by_day"].get(day, {})
+        nd = s["day_draw_count"].get(day, 0)
         exp = nd * MAIN_PER_DRAW / POOL
         chi2 = sum((counts.get(k, 0) - exp) ** 2 / exp for k in range(1, POOL + 1)) if exp else 0
         top = sorted(((k, counts.get(k, 0)) for k in range(1, POOL + 1)),
