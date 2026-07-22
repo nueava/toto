@@ -61,16 +61,35 @@ def list_lenses():
 
 
 @app.get("/api/lens/{lens}")
-def gen_lens(lens: str, element: str = "Water", sign: str = "aries", seed: int | None = None):
+def gen_lens(lens: str, element: str = "Water", sign: str = "aries",
+             birth: str | None = None, seed: int | None = None):
     if lens not in lenses.GENERATORS:
         raise HTTPException(404, "unknown lens")
     rng = random.Random(seed)
+    derived = None
+    if birth:
+        try:
+            y, m, d = (int(x) for x in birth.split("-"))
+            element = lenses.element_from_year(y)
+            sign = lenses.sign_from_date(m, d)
+            derived = {
+                "birth": birth,
+                "element": element, "element_emoji": lenses.ELEMENT_EMOJI[element],
+                "sign": sign, "sign_emoji": lenses.ZODIAC_EMOJI[sign],
+                "label": (f"{lenses.ELEMENT_EMOJI[element]} You're a {element} year — your element's numbers"
+                          if lens == "feng_shui"
+                          else f"{lenses.ZODIAC_EMOJI[sign]} {sign.title()} — your star-sign numbers"),
+            }
+        except (ValueError, KeyError):
+            derived = None
     kwargs = {}
     if lens == "feng_shui":
         kwargs["element"] = element
     if lens == "horoscope":
         kwargs["sign"] = sign
-    return lenses.generate(lens, rng=rng, **kwargs)
+    r = lenses.generate(lens, rng=rng, **kwargs)
+    r["derived"] = derived
+    return r
 
 
 @app.get("/api/cohort/day")

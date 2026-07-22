@@ -23,6 +23,34 @@ WU_XING_NUMBERS = {
     for el in ("Water", "Fire", "Wood", "Metal", "Earth")
 }
 
+# Chinese year element from the year's heavenly stem (last digit of the year).
+YEAR_ELEMENT = {0: "Metal", 1: "Metal", 2: "Water", 3: "Water", 4: "Wood",
+                5: "Wood", 6: "Fire", 7: "Fire", 8: "Earth", 9: "Earth"}
+ELEMENT_EMOJI = {"Metal": "⚙️", "Water": "💧", "Wood": "🌳", "Fire": "🔥", "Earth": "⛰️"}
+
+# Western zodiac cut-off dates (month*100+day upper bound -> sign).
+_ZODIAC_CUTOFFS = [
+    (120, "capricorn"), (219, "aquarius"), (320, "pisces"), (420, "aries"),
+    (521, "taurus"), (621, "gemini"), (722, "cancer"), (823, "leo"),
+    (923, "virgo"), (1023, "libra"), (1122, "scorpio"), (1222, "sagittarius"),
+    (1231, "capricorn"),
+]
+ZODIAC_EMOJI = {"aries": "♈", "taurus": "♉", "gemini": "♊", "cancer": "♋",
+                "leo": "♌", "virgo": "♍", "libra": "♎", "scorpio": "♏",
+                "sagittarius": "♐", "capricorn": "♑", "aquarius": "♒", "pisces": "♓"}
+
+
+def element_from_year(year):
+    return YEAR_ELEMENT[year % 10]
+
+
+def sign_from_date(month, day):
+    md = month * 100 + day
+    for cutoff, sign in _ZODIAC_CUTOFFS:
+        if md <= cutoff:
+            return sign
+    return "capricorn"
+
 
 def _fill(picks, rng, prefer=None):
     """Complete to 6 unique numbers, optionally drawing extras from `prefer`."""

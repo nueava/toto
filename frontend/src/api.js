@@ -29,3 +29,7 @@ export const api = {
 // Handle identity, persisted locally (no auth).
 export const getHandle = () => localStorage.getItem("toto_handle") || "";
 export const setHandle = (h) => localStorage.setItem("toto_handle", h);
+
+// Birthdate for personalized lenses (feng-shui element / horoscope sign).
+export const getBirth = () => localStorage.getItem("toto_birth") || "";
+export const setBirth = (b) => localStorage.setItem("toto_birth", b);

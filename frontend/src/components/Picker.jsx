@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { api, getHandle } from "../api.js";
+import { api, getHandle, getBirth, setBirth } from "../api.js";
 import { Ball, Meter, Tag, GOLD, RED, GREEN, DIM, EL_COLOR, go } from "./ui.jsx";
+
+const PERSONAL = ["feng_shui", "horoscope"];
 
 export default function Picker() {
   const [meta, setMeta] = useState(null);
@@ -13,6 +15,8 @@ export default function Picker() {
   const [lens, setLens] = useState("prize_sharing");
   const [savedId, setSavedId] = useState(null);
   const [showMath, setShowMath] = useState(false);
+  const [birth, setB] = useState(getBirth());
+  const [derived, setDerived] = useState(null);
 
   useEffect(() => { api.meta().then(setMeta); api.lenses().then(setLensMeta); }, []);
 
@@ -32,7 +36,11 @@ export default function Picker() {
     else setCombo({ prize_sharing_score: 0 });
   }, [picks]);
 
-  const applyLens = () => api.genLens(lens).then((r) => { setPicks(r.numbers); setSavedId(null); });
+  const applyLens = () => {
+    const q = PERSONAL.includes(lens) && birth ? `?birth=${birth}` : "";
+    api.genLens(lens, q).then((r) => { setPicks(r.numbers); setSavedId(null); setDerived(r.derived || null); });
+  };
+  const onBirth = (e) => { setB(e.target.value); setBirth(e.target.value); };
   const save = () =>
     api.saveCombo({ numbers: picks, lens, handle: getHandle() || "anon" }).then((r) => setSavedId(r.id));
 
@@ -63,6 +71,23 @@ export default function Picker() {
           🎲 Deal me in
         </button>
       </div>
+
+      {/* personalize row — only for feng-shui / horoscope */}
+      {PERSONAL.includes(lens) && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 18px", borderBottom: "1px solid #241c11", background: "#130d07" }}>
+          <span style={{ fontSize: 12, color: DIM }}>Your birthday</span>
+          <input type="date" value={birth} onChange={onBirth} max="2015-12-31"
+            style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid #2f2617", background: "#191309", color: "#ece7df", fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", fontSize: 12, colorScheme: "dark" }} />
+          <span style={{ fontSize: 11, color: DIM }}>{birth ? "→ tap Deal me in" : "for your personal pick"}</span>
+        </div>
+      )}
+
+      {/* derived persona */}
+      {derived && (
+        <div style={{ padding: "10px 18px", borderBottom: "1px solid #241c11", fontSize: 13, color: GOLD, fontWeight: 600 }}>
+          {derived.label}
+        </div>
+      )}
 
       {/* combo tray */}
       <div style={{ padding: "16px 18px", borderBottom: "1px solid #241c11" }}>
