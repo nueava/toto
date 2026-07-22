@@ -12,6 +12,7 @@ export default function Picker() {
   const [combo, setCombo] = useState({ prize_sharing_score: 0 });
   const [lens, setLens] = useState("prize_sharing");
   const [savedId, setSavedId] = useState(null);
+  const [showMath, setShowMath] = useState(false);
 
   useEffect(() => { api.meta().then(setMeta); api.lenses().then(setLensMeta); }, []);
 
@@ -95,59 +96,82 @@ export default function Picker() {
         </div>
       </div>
 
-      {/* detail panel */}
+      {/* detail panel — plain language first, stats on tap */}
       {active && (
-        <div style={{ margin: "4px 18px", padding: 16, background: "#141418", border: "1px solid #26262e", borderRadius: 14 }}>
-          {!detail ? <div style={{ color: DIM, fontSize: 12 }}>reading the tape…</div> : (
-            <>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-                <Ball n={active} on size={52} />
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, color: detail.verdict === "average" ? DIM : GOLD }}>
-                    drawn <b style={{ color: "#e4e4e7" }}>{detail.freq}×</b> · expected {detail.expected} · z={detail.z} ({detail.verdict})
-                  </div>
-                  <div style={{ fontSize: 10, color: DIM, marginTop: 2 }}>
-                    {detail.verdict === "average" ? "dead average — this is what fair looks like" : "off expectation, but that's normal variance over 1,184 draws"}
-                  </div>
+        <div style={{ margin: "4px 18px", padding: 18, background: "#141418", border: "1px solid #26262e", borderRadius: 16 }}>
+          {!detail ? <div style={{ color: DIM, fontSize: 13 }}>checking the history…</div> : (() => {
+            const v = plainVerdict(detail);
+            const crowd = crowdNote(detail);
+            return (
+              <>
+                {/* headline */}
+                <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 10 }}>
+                  <Ball n={active} on size={56} />
+                  <div style={{ flex: 1, fontSize: 17, fontWeight: 700, color: "#fafafa", lineHeight: 1.25 }}>{v.title}</div>
+                  {!picks.includes(active) && picks.length < 6 && (
+                    <button onClick={() => toggle(active)} style={{ padding: "10px 18px", borderRadius: 12, border: "none", background: GOLD, color: "#1a1200", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>+ Add</button>
+                  )}
                 </div>
-                {!picks.includes(active) && picks.length < 6 && (
-                  <button onClick={() => toggle(active)} style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${GOLD}`, background: "#1c1608", color: GOLD, fontWeight: 700, cursor: "pointer" }}>+ add</button>
-                )}
-              </div>
+                <div style={{ fontSize: 14, color: "#c4c4cc", lineHeight: 1.6, marginBottom: 14 }}>{v.body}</div>
 
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
-                <Tag color={EL_COLOR[detail.lens_tags.wu_xing]}>五行 {detail.lens_tags.wu_xing}</Tag>
-                {detail.lens_tags.birthday_eligible && <Tag color={RED}>🎂 birthday-popular</Tag>}
-                {detail.lens_tags.lucky8 && <Tag color={GOLD}>八 lucky-8</Tag>}
-                {detail.lens_tags.unlucky4 && <Tag color={DIM}>四 avoided</Tag>}
-                <Tag color={detail.popularity < 40 ? GREEN : detail.popularity < 65 ? GOLD : RED}>
-                  crowd pull {detail.popularity}
-                </Tag>
-              </div>
+                {/* the one note that matters — prize sharing */}
+                <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: 13, background: "#0e0e11", borderRadius: 12, marginBottom: 18 }}>
+                  <span style={{ fontSize: 20, lineHeight: 1 }}>{detail.popularity >= 65 ? "🎂" : detail.popularity <= 40 ? "🐺" : "👥"}</span>
+                  <div style={{ fontSize: 13, color: crowd.color, lineHeight: 1.5 }}>{crowd.text}</div>
+                </div>
 
-              <div style={{ fontSize: 10, color: DIM, marginBottom: 8 }}>DRAWN ALONGSIDE {String(active).padStart(2, "0")} MOST OFTEN (history, not prophecy)</div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {detail.co_occurrence.map((p) => (
-                  <div key={p.n} onMouseEnter={() => setHoverPartner(p)} onMouseLeave={() => setHoverPartner(null)}
-                    onClick={() => picks.length < 6 && toggle(p.n)}
-                    style={{ position: "relative", padding: "6px 10px", borderRadius: 10, background: "#1c1c22", border: "1px solid #26262e", cursor: "pointer", fontSize: 12 }}>
-                    <b>{String(p.n).padStart(2, "0")}</b> <span style={{ color: DIM, fontSize: 10 }}>{p.obs}× ({p.lift > 0 ? "+" : ""}{p.lift}%)</span>
-                    {hoverPartner?.n === p.n && (
-                      <div style={{ position: "absolute", bottom: "115%", left: 0, background: "#000", border: `1px solid ${GOLD}`, borderRadius: 8, padding: 8, width: 190, zIndex: 5, fontSize: 10, color: "#e4e4e7" }}>
-                        appeared with {String(active).padStart(2, "0")} {p.obs}× vs {detail.expected_pair} expected · z={p.z}. {Math.abs(p.z) < 1.96 ? "within noise." : "notable but not tradeable."}
-                        <div style={{ marginTop: 6, color: DIM }}>recent {active} draws:</div>
-                        <div style={{ display: "flex", gap: 3, flexWrap: "wrap", marginTop: 3 }}>
-                          {detail.history.slice(0, 6).map((h, i) => <span key={i} style={{ color: GOLD }}>{h.date.slice(2)}</span>)}
-                        </div>
-                      </div>
-                    )}
+                {/* comes up with */}
+                <div style={{ fontSize: 14, color: "#e4e4e7", fontWeight: 600, marginBottom: 3 }}>Often drawn with {String(active).padStart(2, "0")}</div>
+                <div style={{ fontSize: 12, color: DIM, marginBottom: 12, lineHeight: 1.5 }}>Just past history — it doesn't change your odds, but tap any to add it.</div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {detail.co_occurrence.slice(0, 6).map((p) => (
+                    <button key={p.n} onClick={() => picks.length < 6 && toggle(p.n)}
+                      title={`${p.n} came up with ${active} ${p.obs} times — that's just chance`}
+                      style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: 12, background: "#1c1c22", border: "1px solid #2a2a32", cursor: "pointer" }}>
+                      <span style={{ fontSize: 15, fontWeight: 700, color: "#e4e4e7" }}>{String(p.n).padStart(2, "0")}</span>
+                      <span style={{ fontSize: 11, color: DIM }}>{p.obs}×</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* the math, tucked away for the curious */}
+                <button onClick={() => setShowMath((m) => !m)} style={{ marginTop: 16, background: "none", border: "none", color: DIM, fontSize: 12, cursor: "pointer", padding: 0 }}>
+                  {showMath ? "▾ hide the numbers" : "▸ show me the numbers"}
+                </button>
+                {showMath && (
+                  <div style={{ marginTop: 8, fontSize: 12, color: DIM, lineHeight: 1.7 }}>
+                    Drawn <b style={{ color: "#a1a1aa" }}>{detail.freq}×</b> vs {detail.expected} expected · z-score {detail.z} (within ±1.96 = statistically normal) · crowd score {detail.popularity}/100 · Wu Xing element {detail.lens_tags.wu_xing}.
                   </div>
-                ))}
-              </div>
-            </>
-          )}
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
     </div>
   );
+}
+
+// ── Plain-language explainers (no jargon up front) ───────────────────────────
+function plainVerdict(d) {
+  const count = `It's come up ${d.freq} times`;
+  if (d.verdict === "hot")
+    return { title: `${d.n} is running a little hot`,
+             body: `${count} — a touch above average. Feels lucky, but that's just chance: it's no likelier to drop next draw.` };
+  if (d.verdict === "cold")
+    return { title: `${d.n} is running a little cold`,
+             body: `${count} — a touch below average. It's not "due" though — the machine has no memory of the past.` };
+  return { title: `${d.n} is bang average`,
+           body: `${count} — right about what you'd expect. No number is hotter or luckier than the rest.` };
+}
+
+function crowdNote(d) {
+  const p = d.popularity;
+  if (p >= 65)
+    return { color: RED,
+             text: `Lots of people pick ${d.n}${d.lens_tags.birthday_eligible ? " — it's a birthday number" : ""}. If it wins, you'd split the prize with more of them.` };
+  if (p <= 40)
+    return { color: GREEN,
+             text: `Hardly anyone picks ${d.n}. Win with it and you keep more of the pot to yourself.` };
+  return { color: GOLD, text: `${d.n} gets picked about as often as any number — a middling crowd.` };
 }
