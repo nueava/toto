@@ -47,5 +47,6 @@ its markup — re-inspect the results page. A weekly cron here keeps the site cu
 - [x] Day cohort (Mon/Thu chi-square)
 - [x] Section 2 UI — history feed, deep-link combo pages, forward-ready outcomes
 - [x] Real data pipeline — 313 real draws from Singapore Pools via `scraper.py`
-- [ ] Section 3 UI — cohort/trend dashboard, player-behavior ML model
-- [ ] Weekly cron to auto-refresh draws after each Mon/Thu draw
+- [x] Section 3 UI — signal verdict, residual plot, Mon/Thu cohort, crowd model
+- [ ] Deploy (Fly.io) + weekly cron to auto-refresh draws after each Mon/Thu draw
+- [ ] Grow the crowd model from real community picks as the feed fills

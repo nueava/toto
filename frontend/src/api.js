@@ -12,6 +12,8 @@ export const api = {
   lenses: () => fetch("/api/lens").then(j),
   genLens: (lens, q = "") => fetch(`/api/lens/${lens}${q}`).then(j),
   cohort: () => fetch("/api/cohort/day").then(j),
+  overview: () => fetch("/api/stats/overview").then(j),
+  crowd: () => fetch("/api/stats/crowd").then(j),
   latestDraw: () => fetch("/api/draws/latest").then(j),
   saveCombo: (body) =>
     fetch("/api/combos", {

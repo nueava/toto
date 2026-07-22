@@ -4,6 +4,7 @@ import { GOLD, DIM, go } from "./components/ui.jsx";
 import Picker from "./components/Picker.jsx";
 import HistoryFeed from "./components/HistoryFeed.jsx";
 import ComboPage from "./components/ComboPage.jsx";
+import TrendsDashboard from "./components/TrendsDashboard.jsx";
 
 function usePath() {
   const [path, setPath] = useState(window.location.pathname);
@@ -19,6 +20,7 @@ function Route({ path }) {
   const m = path.match(/^\/c\/(\d+)$/);
   if (m) return <ComboPage id={m[1]} />;
   if (path === "/history") return <HistoryFeed />;
+  if (path === "/trends") return <TrendsDashboard />;
   return <Picker />;
 }
 
@@ -28,7 +30,7 @@ export default function App() {
   const onHandle = (e) => { setH(e.target.value); setHandle(e.target.value); };
 
   const isCombo = /^\/c\//.test(path);
-  const tab = path === "/history" ? "history" : "pick";
+  const tab = path === "/history" ? "history" : path === "/trends" ? "trends" : "pick";
 
   return (
     <div style={{ minHeight: "100vh", background: "#08080b", color: "#e4e4e7", fontFamily: "'Geist Mono',monospace" }}>
@@ -38,7 +40,7 @@ export default function App() {
       {/* nav */}
       {!isCombo && (
         <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "10px 14px", borderBottom: "1px solid #1c1c22" }}>
-          {[["pick", "🎯 Pick", "/"], ["history", "📜 History", "/history"]].map(([k, label, href]) => (
+          {[["pick", "🎯 Pick", "/"], ["trends", "📊 Trends", "/trends"], ["history", "📜 History", "/history"]].map(([k, label, href]) => (
             <button key={k} onClick={() => go(href)} style={{
               padding: "6px 12px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600,
               background: tab === k ? "#1c1608" : "transparent", color: tab === k ? GOLD : DIM,

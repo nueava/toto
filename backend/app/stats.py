@@ -170,6 +170,94 @@ def lens_tags(n):
     }
 
 
+# ── Signal overview: is there ANY real signal? (the honest trust anchor) ──────
+def _normal_cdf(z):
+    t = 1 / (1 + 0.2316419 * abs(z))
+    p = t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))))
+    d = math.exp(-z * z / 2) / math.sqrt(2 * math.pi)
+    return 1 - d * p if z >= 0 else d * p
+
+
+def _chisq_p(x2, df):
+    # Wilson-Hilferty approximation
+    z = (pow(x2 / df, 1 / 3) - (1 - 2 / (9 * df))) / math.sqrt(2 / (9 * df))
+    return 1 - _normal_cdf(z)
+
+
+def overview():
+    """Overall chi-square uniformity test + effect size + per-number residuals."""
+    s = _load()
+    N = s["n"]
+    total = N * MAIN_PER_DRAW
+    E = total / POOL
+    chi2 = sum((s["freq"].get(n, 0) - E) ** 2 / E for n in range(1, POOL + 1))
+    p = _chisq_p(chi2, POOL - 1)
+    cramers_v = math.sqrt(chi2 / (total * (POOL - 1)))
+
+    residuals = [{
+        "n": n, "freq": s["freq"].get(n, 0),
+        "z": round((s["freq"].get(n, 0) - E) / math.sqrt(E), 2),
+        "outlier": abs((s["freq"].get(n, 0) - E) / math.sqrt(E)) > 1.96,
+    } for n in range(1, POOL + 1)]
+
+    return {
+        "draws": N,
+        "expected_freq": round(E, 1),
+        "chi2": round(chi2, 2),
+        "critical_0_05": 65.17,
+        "df": POOL - 1,
+        "p_value": round(p, 4),
+        "cramers_v": round(cramers_v, 4),
+        "variance_explained_pct": round(cramers_v * cramers_v * 100, 3),
+        "is_uniform": chi2 <= 65.17,
+        "verdict": ("Detectable non-uniformity, but the effect is negligible"
+                    if chi2 > 65.17 else
+                    "Indistinguishable from a fair random machine"),
+        "residuals": residuals,
+        "hottest": sorted(residuals, key=lambda r: r["z"], reverse=True)[:6],
+        "coldest": sorted(residuals, key=lambda r: r["z"])[:6],
+    }
+
+
+# ── Crowd model: predict what HUMANS pick (the real, defensible edge) ──────────
+def crowd_components(n):
+    """Decompose why a number is over/under-picked by humans. Based on documented
+    lottery-picking biases (birthdays, lucky/unlucky numbers, low-number clustering),
+    not on SG-specific observed picks — those are learned separately from saved combos.
+    """
+    c = {}
+    if 1 <= n <= 31:
+        c["birthday"] = 18 if n <= 12 else 12   # day-of-month; <=12 also a month
+    if n in LUCKY:
+        c["lucky_8"] = 22
+    if n == 7:
+        c["lucky_7"] = 12
+    if n in UNLUCKY:
+        c["avoid_4"] = -22
+    if n <= 20:
+        c["low_number_bias"] = 6                # people cluster in the low range
+    return c
+
+
+def crowd_model():
+    """Per-number heuristic crowd score + component breakdown, sorted by pick-pull."""
+    rows = []
+    for n in range(1, POOL + 1):
+        rows.append({
+            "n": n,
+            "score": popularity(n),
+            "components": crowd_components(n),
+            "wu_xing": WU_XING[n % 10],
+        })
+    rows.sort(key=lambda r: r["score"], reverse=True)
+    return {
+        "expected_share_note": "Numbers 1–31 dominate because people play birthdays.",
+        "most_crowded": rows[:8],
+        "least_crowded": sorted(rows, key=lambda r: r["score"])[:8],
+        "all": rows,
+    }
+
+
 # ── Cohort: Tue/Thu (actually Mon/Thu) split — testable, honest ───────────────
 def day_cohort():
     s = _load()

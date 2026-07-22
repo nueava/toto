@@ -86,6 +86,42 @@ def latest_draw():
     return d
 
 
+# ── Section 3: trends / cohort / crowd model ─────────────────────────────────
+@app.get("/api/stats/overview")
+def stats_overview():
+    return stats.overview()
+
+
+@app.get("/api/stats/crowd")
+def stats_crowd():
+    """Heuristic crowd model + a 'learned' layer from the community's saved combos:
+    how often each number actually gets picked here vs uniform expectation.
+    """
+    model = stats.crowd_model()
+    with SessionLocal() as s:
+        rows = s.query(SavedCombo).all()
+    counts = {n: 0 for n in range(1, 50)}
+    total_combos = len(rows)
+    for r in rows:
+        for x in r.numbers.split(","):
+            if x:
+                counts[int(x)] += 1
+    # expected per number if picks were uniform: total_combos * 6 / 49
+    exp = total_combos * 6 / 49 if total_combos else 0
+    learned = sorted(
+        ({"n": n, "picks": counts[n],
+          "lift_pct": round((counts[n] / exp - 1) * 100, 1) if exp else 0}
+         for n in range(1, 50)),
+        key=lambda r: r["picks"], reverse=True)
+    return {**model, "learned": {
+        "combos_observed": total_combos,
+        "expected_per_number": round(exp, 2),
+        "note": ("Learned from the community's own picks — sharpens as more combos are saved."
+                 if total_combos else "No community picks yet — save combos to train this."),
+        "top_picked": learned[:8],
+    }}
+
+
 # ── Section 2: save / list / track ───────────────────────────────────────────
 class SaveIn(BaseModel):
     numbers: list[int] = Field(min_length=6, max_length=6)
