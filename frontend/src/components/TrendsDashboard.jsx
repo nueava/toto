@@ -4,7 +4,7 @@ import { Ball, Tag, GOLD, RED, GREEN, DIM, EL_COLOR, go } from "./ui.jsx";
 
 function Card({ label, children, danger }) {
   return (
-    <div style={{ padding: 16, background: "#141418", border: `1px solid ${danger ? "#3a1a1a" : "#26262e"}`, borderRadius: 14, marginBottom: 12 }}>
+    <div style={{ padding: 16, background: "#191309", border: `1px solid ${danger ? "#3a1a1a" : "#2f2617"}`, borderRadius: 14, marginBottom: 12 }}>
       <div style={{ fontSize: 10, color: danger ? RED : DIM, letterSpacing: "0.12em", marginBottom: 12 }}>{label}</div>
       {children}
     </div>
@@ -93,7 +93,7 @@ export default function TrendsDashboard() {
               return (
                 <div key={day} style={{ display: "grid", gridTemplateColumns: "44px 1fr 120px", gap: 8, alignItems: "center", marginBottom: 8 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: GOLD }}>{day}</span>
-                  <div style={{ height: 7, background: "#1c1c22", borderRadius: 4, overflow: "hidden", position: "relative" }}>
+                  <div style={{ height: 7, background: "#241c11", borderRadius: 4, overflow: "hidden", position: "relative" }}>
                     <div style={{ height: "100%", width: `${Math.min(c.chi2 / 80 * 100, 100)}%`, background: c.significant ? RED : "#3f3f46", borderRadius: 4 }} />
                     <div style={{ position: "absolute", left: `${65.17 / 80 * 100}%`, top: 0, width: 1.5, height: "100%", background: GOLD }} />
                   </div>
@@ -141,7 +141,7 @@ export default function TrendsDashboard() {
             </div>
 
             {/* learned layer */}
-            <div style={{ padding: 12, background: "#0e0e11", borderRadius: 10, border: "1px solid #26262e" }}>
+            <div style={{ padding: 12, background: "#130d07", borderRadius: 10, border: "1px solid #2f2617" }}>
               <div style={{ fontSize: 10, color: GOLD, marginBottom: 6 }}>📈 LEARNED FROM {crowd.learned.combos_observed} COMMUNITY COMBO(S)</div>
               <div style={{ fontSize: 11, color: DIM, marginBottom: crowd.learned.combos_observed ? 8 : 0 }}>{crowd.learned.note}</div>
               {crowd.learned.combos_observed > 0 && (
@@ -165,7 +165,7 @@ export default function TrendsDashboard() {
 
 function Stat({ l, v, c }) {
   return (
-    <div style={{ background: "#0e0e11", borderRadius: 8, padding: "9px 11px" }}>
+    <div style={{ background: "#130d07", borderRadius: 8, padding: "9px 11px" }}>
       <div style={{ fontSize: 9, color: DIM, marginBottom: 3 }}>{l}</div>
       <div style={{ fontSize: 18, fontWeight: 700, color: c }}>{v}</div>
     </div>
@@ -178,7 +178,7 @@ function Gauge({ value, crit, uniform }) {
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9, color: DIM, marginBottom: 4 }}>
         <span>0</span><span style={{ color: GOLD }}>critical {crit}</span><span>100</span>
       </div>
-      <div style={{ height: 8, background: "#1c1c22", borderRadius: 4, overflow: "hidden", position: "relative" }}>
+      <div style={{ height: 8, background: "#241c11", borderRadius: 4, overflow: "hidden", position: "relative" }}>
         <div style={{ height: "100%", width: `${Math.min(value, 100)}%`, background: `linear-gradient(90deg,#3b82f6,${uniform ? GREEN : RED})`, borderRadius: 4 }} />
         <div style={{ position: "absolute", left: `${crit}%`, top: 0, width: 2, height: "100%", background: GOLD }} />
       </div>

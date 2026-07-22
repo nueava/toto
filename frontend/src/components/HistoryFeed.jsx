@@ -26,7 +26,7 @@ export default function HistoryFeed() {
           {["everyone", "mine"].map((s) => (
             <button key={s} onClick={() => setScope(s)} style={{
               padding: "6px 12px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11, fontWeight: 600,
-              background: scope === s ? "#1c1608" : "#141418", color: scope === s ? GOLD : DIM,
+              background: scope === s ? "#1c1608" : "#191309", color: scope === s ? GOLD : DIM,
             }}>{s === "everyone" ? "Everyone" : "Mine"}</button>
           ))}
         </div>
@@ -44,7 +44,7 @@ export default function HistoryFeed() {
           const lm = lensMeta[c.lens] || {};
           return (
             <div key={c.id} onClick={() => go(`/c/${c.id}`)} style={{
-              padding: 14, background: "#141418", border: "1px solid #26262e", borderRadius: 14, cursor: "pointer",
+              padding: 14, background: "#191309", border: "1px solid #2f2617", borderRadius: 14, cursor: "pointer",
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                 <span style={{ fontSize: 13 }}>{lm.emoji} <b style={{ fontSize: 11, color: GOLD }}>{lm.name || c.lens}</b></span>

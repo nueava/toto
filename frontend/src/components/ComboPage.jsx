@@ -41,7 +41,7 @@ export default function ComboPage({ id }) {
       <button onClick={() => go("/history")} style={{ background: "none", border: "none", color: DIM, cursor: "pointer", fontSize: 11, marginBottom: 14 }}>← the floor</button>
 
       {/* persona card */}
-      <div style={{ padding: 18, borderRadius: 16, background: "linear-gradient(180deg,#181206,#141418)", border: `1px solid ${GOLD}33`, marginBottom: 14 }}>
+      <div style={{ padding: 18, borderRadius: 16, background: "linear-gradient(180deg,#181206,#191309)", border: `1px solid ${GOLD}33`, marginBottom: 14 }}>
         <div style={{ fontSize: 13, color: GOLD, marginBottom: 2 }}>{lm.emoji} {lm.name || combo.lens}</div>
         <div style={{ fontSize: 10, color: DIM, marginBottom: 14 }}>{lm.tagline} · @{combo.handle} · {relTime(combo.created_at)}</div>
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}>
@@ -50,7 +50,7 @@ export default function ComboPage({ id }) {
       </div>
 
       {/* backtest */}
-      <div style={{ padding: 16, borderRadius: 14, background: "#141418", border: "1px solid #26262e", marginBottom: 12 }}>
+      <div style={{ padding: 16, borderRadius: 14, background: "#191309", border: "1px solid #2f2617", marginBottom: 12 }}>
         <div style={{ fontSize: 10, color: DIM, letterSpacing: "0.12em", marginBottom: 10 }}>DID IT EVER HIT? · BACKTEST vs {bt?.draws_checked ?? "…"} PAST DRAWS</div>
         {!bt ? <div style={{ color: DIM, fontSize: 12 }}>crunching…</div> : (
           <>
@@ -73,7 +73,7 @@ export default function ComboPage({ id }) {
       </div>
 
       {/* forward tracking */}
-      <div style={{ padding: 16, borderRadius: 14, background: "#141418", border: "1px solid #26262e", marginBottom: 12 }}>
+      <div style={{ padding: 16, borderRadius: 14, background: "#191309", border: "1px solid #2f2617", marginBottom: 12 }}>
         <div style={{ fontSize: 10, color: DIM, letterSpacing: "0.12em", marginBottom: 10 }}>GOING FORWARD</div>
         {!fwd ? <div style={{ color: DIM, fontSize: 12 }}>…</div> :
           fwd.status === "pending" ? (
@@ -88,7 +88,7 @@ export default function ComboPage({ id }) {
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 {fwd.draws.map((d, i) => (
-                  <span key={i} style={{ fontSize: 10, padding: "3px 7px", borderRadius: 6, background: "#1c1c22", color: d.matched >= 3 ? GOLD : DIM }}>
+                  <span key={i} style={{ fontSize: 10, padding: "3px 7px", borderRadius: 6, background: "#241c11", color: d.matched >= 3 ? GOLD : DIM }}>
                     {d.date.slice(2)} · {d.matched}
                   </span>
                 ))}

@@ -39,7 +39,7 @@ export default function Picker() {
   return (
     <div>
       {/* hero */}
-      <div style={{ padding: "22px 18px 14px", borderBottom: "1px solid #1c1c22", background: "linear-gradient(180deg,#14100a,#0c0c0f)" }}>
+      <div style={{ padding: "22px 18px 14px", borderBottom: "1px solid #241c11", background: "linear-gradient(180deg,#171008,#100b07)" }}>
         <div style={{ fontSize: 10, letterSpacing: "0.25em", color: GOLD }}>SINGAPORE TOTO · PICK YOUR POISON</div>
         <div style={{ fontSize: 24, fontWeight: 700, color: "#fafafa", margin: "4px 0 2px" }}>What kind of player are you?</div>
         <div style={{ fontSize: 11, color: DIM }}>
@@ -48,11 +48,11 @@ export default function Picker() {
       </div>
 
       {/* lens strip */}
-      <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "14px 18px", borderBottom: "1px solid #1c1c22" }}>
+      <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "14px 18px", borderBottom: "1px solid #241c11" }}>
         {Object.entries(lensMeta).map(([k, m]) => (
           <button key={k} onClick={() => setLens(k)} style={{
             flexShrink: 0, padding: "8px 12px", borderRadius: 10, cursor: "pointer",
-            border: `1px solid ${lens === k ? GOLD : "#26262e"}`, background: lens === k ? "#1c1608" : "#141418",
+            border: `1px solid ${lens === k ? GOLD : "#2f2617"}`, background: lens === k ? "#1c1608" : "#191309",
             color: lens === k ? GOLD : "#a1a1aa", textAlign: "left", minWidth: 130,
           }}>
             <div style={{ fontSize: 15 }}>{m.emoji} <span style={{ fontSize: 11, fontWeight: 600 }}>{m.name}</span></div>
@@ -65,7 +65,7 @@ export default function Picker() {
       </div>
 
       {/* combo tray */}
-      <div style={{ padding: "16px 18px", borderBottom: "1px solid #1c1c22" }}>
+      <div style={{ padding: "16px 18px", borderBottom: "1px solid #241c11" }}>
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <Ball key={i} n={picks[i] ?? "·"} on={picks[i] != null} dim={picks[i] == null} onClick={picks[i] != null ? () => toggle(picks[i]) : undefined} />
@@ -75,7 +75,7 @@ export default function Picker() {
         <Meter score={combo.prize_sharing_score ?? 0} />
         {picks.length === 6 && (
           savedId ? (
-            <button onClick={() => go(`/c/${savedId}`)} style={{ marginTop: 12, width: "100%", padding: 12, borderRadius: 10, border: `1px solid ${GREEN}`, cursor: "pointer", background: "#0c0c0f", color: GREEN, fontWeight: 700 }}>
+            <button onClick={() => go(`/c/${savedId}`)} style={{ marginTop: 12, width: "100%", padding: 12, borderRadius: 10, border: `1px solid ${GREEN}`, cursor: "pointer", background: "#100b07", color: GREEN, fontWeight: 700 }}>
               ✓ saved — view & share this combo →
             </button>
           ) : (
@@ -98,7 +98,7 @@ export default function Picker() {
 
       {/* detail panel — plain language first, stats on tap */}
       {active && (
-        <div style={{ margin: "4px 18px", padding: 18, background: "#141418", border: "1px solid #26262e", borderRadius: 16 }}>
+        <div style={{ margin: "4px 18px", padding: 18, background: "#191309", border: "1px solid #2f2617", borderRadius: 16 }}>
           {!detail ? <div style={{ color: DIM, fontSize: 13 }}>checking the history…</div> : (() => {
             const v = plainVerdict(detail);
             const crowd = crowdNote(detail);
@@ -115,7 +115,7 @@ export default function Picker() {
                 <div style={{ fontSize: 14, color: "#c4c4cc", lineHeight: 1.6, marginBottom: 14 }}>{v.body}</div>
 
                 {/* the one note that matters — prize sharing */}
-                <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: 13, background: "#0e0e11", borderRadius: 12, marginBottom: 18 }}>
+                <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: 13, background: "#130d07", borderRadius: 12, marginBottom: 18 }}>
                   <span style={{ fontSize: 20, lineHeight: 1 }}>{detail.popularity >= 65 ? "🎂" : detail.popularity <= 40 ? "🐺" : "👥"}</span>
                   <div style={{ fontSize: 13, color: crowd.color, lineHeight: 1.5 }}>{crowd.text}</div>
                 </div>
@@ -127,7 +127,7 @@ export default function Picker() {
                   {detail.co_occurrence.slice(0, 6).map((p) => (
                     <button key={p.n} onClick={() => picks.length < 6 && toggle(p.n)}
                       title={`${p.n} came up with ${active} ${p.obs} times — that's just chance`}
-                      style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: 12, background: "#1c1c22", border: "1px solid #2a2a32", cursor: "pointer" }}>
+                      style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: 12, background: "#241c11", border: "1px solid #38301c", cursor: "pointer" }}>
                       <span style={{ fontSize: 15, fontWeight: 700, color: "#e4e4e7" }}>{String(p.n).padStart(2, "0")}</span>
                       <span style={{ fontSize: 11, color: DIM }}>{p.obs}×</span>
                     </button>
