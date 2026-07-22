@@ -5,10 +5,14 @@ Sections:
   2. History / track / share -> /api/combos (GET, POST), /api/combos/{id}/outcome
   3. Trend / cohort / lenses -> /api/cohort/day, /api/lens/{lens}
 """
+import os
 import random
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import stats, lenses
@@ -217,3 +221,18 @@ def combo_outcome(combo_id: int):
 
     return {"id": combo_id, "numbers": picks, "created_at": created,
             "backtest": backtest, "forward": forward}
+
+
+# ── Serve the built frontend (production) ────────────────────────────────────
+# Registered LAST so it never shadows the /api routes above.
+DIST = Path(os.environ.get("TOTO_DIST", Path(__file__).parent.parent.parent / "frontend" / "dist"))
+if (DIST / "index.html").exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/{full_path:path}")
+    def spa(full_path: str):
+        # Any non-API path returns index.html so client-side routes (/c/2, /trends) deep-link.
+        candidate = DIST / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(DIST / "index.html")

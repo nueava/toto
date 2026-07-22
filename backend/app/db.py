@@ -1,11 +1,14 @@
 """SQLite persistence for saved combos and their tracked outcomes."""
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 from sqlalchemy import String, Integer, DateTime, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
-DB_PATH = Path(__file__).parent.parent / "data" / "toto.db"
+# Configurable so production can point at a persistent volume (TOTO_DB=/data/toto.db).
+DB_PATH = Path(os.environ.get("TOTO_DB", Path(__file__).parent.parent / "data" / "toto.db"))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 engine = create_engine(f"sqlite:///{DB_PATH}", echo=False)
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
 
